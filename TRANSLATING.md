@@ -9,9 +9,9 @@ learnGitBranching stores translatable text in four places:
 1. **UI strings** (`src/js/intl/strings.js`) — button labels, dialog text, error messages (200+ keys)
 2. **Level content** (`src/levels/**/*.js`) — level names, hints, and tutorial dialogs (36 levels)
 3. **Level sequence info** (`src/levels/sequenceInfo.js`) — the name and description of each group of levels in the level menu
-4. **Dialogs** (`src/js/dialogs/*.js`) — the sandbox intro, next level, show solution and level builder dialogs
+4. **Dialogs** (`src/js/dialogs/*.js`) — the sandbox intro, next level, show solution, and level builder dialogs
 
-`scripts/validate-locale.js` checks only the first two. Check the other two by hand (see Steps 5 and 6).
+The validation script only checks the first two for now, so give the other two a quick look yourself (Steps 5 and 6 show how).
 
 Each string is stored as an object keyed by locale code:
 ```js
@@ -25,7 +25,7 @@ Each string is stored as an object keyed by locale code:
 
 Locale codes follow the pattern `language_REGION` (e.g., `en_US`, `de_DE`, `hu_HU`) or just `language` for some locales (e.g., `ko`, `ja`).
 
-> **Use the exact locale code everywhere.** The key you add in every file must match the value in `langLocaleMap` in `src/js/stores/LocaleStore.js`. For example, Hindi is `hi_IN`, so a string saved under `"hi"` is never loaded and the app shows English instead. `node scripts/validate-locale.js <code>` reports 0 strings found if the key is wrong.
+Make sure you use the same code that's registered in `langLocaleMap` (see Step 1), e.g. `hi_IN` rather than just `hi`. If the key doesn't match, the app won't find your strings and will quietly fall back to English. The validation script will show 0 translated strings if this happens.
 
 ---
 
@@ -108,7 +108,7 @@ For each level file in `src/levels/`, add translations to the `name`, `hint`, an
 
 ### Step 5: Translate level sequence names
 
-Edit `src/levels/sequenceInfo.js`. Each sequence (`intro`, `rampup`, `remote` and so on) has a `displayName` and an `about` field. Add your locale to both:
+Edit `src/levels/sequenceInfo.js`. Each sequence (e.g., `intro`, `rampup`, `remote`) has a `displayName` and an `about` field, so add your locale to both:
 
 ```js
 intro: {
@@ -125,11 +125,11 @@ intro: {
 },
 ```
 
-These show in the level menu. If you skip them, the menu stays in English.
+These are the group names and descriptions shown in the level menu.
 
 ### Step 6: Translate dialogs
 
-Each file in `src/js/dialogs/` exports a dialog keyed by locale. Add your locale to all four files (`sandbox.js`, `nextLevel.js`, `confirmShowSolution.js`, `levelBuilder.js`):
+Edit the files in `src/js/dialogs/` (`sandbox.js`, `nextLevel.js`, `confirmShowSolution.js`, and `levelBuilder.js`). Each one exports a dialog keyed by locale:
 
 ```js
 'xx_XX': [{
@@ -144,7 +144,7 @@ Each file in `src/js/dialogs/` exports a dialog keyed by locale. Add your locale
 }],
 ```
 
-To check Steps 5 and 6, search for your locale code. Each dialog file should have at least one match and `sequenceInfo.js` should have 14 (two per sequence):
+The validation script doesn't cover Steps 5 and 6 yet, but a quick grep will tell you if anything was missed. Each dialog file should show at least one match, and `sequenceInfo.js` should show 14 (two per sequence):
 
 ```bash
 grep -c "xx_XX" src/js/dialogs/*.js src/levels/sequenceInfo.js
@@ -184,12 +184,12 @@ node scripts/extract-translation-template.js xx_XX > template_xx.json
 
 Fill in all the empty `"xx_XX": ""` fields, then manually apply the translations to the source files following Steps 3 and 4 above.
 
-The template does not cover everything:
+A couple of things the template doesn't include yet:
 
-- It leaves out the levels in `src/levels/workingDir/` (`staging.js` and `restore.js`). Translate those two by hand.
-- It does not include `sequenceInfo.js` or the dialogs (Steps 5 and 6).
+- The levels in `src/levels/workingDir/` (`staging.js` and `restore.js`)
+- `sequenceInfo.js` and the dialogs (Steps 5 and 6)
 
-Run `validate-locale.js` after you apply the template. It checks every level folder, so it will list anything you missed.
+Running `validate-locale.js` afterwards will catch any levels you missed.
 
 ---
 
