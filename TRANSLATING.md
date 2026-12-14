@@ -4,10 +4,14 @@ This guide explains how to add or improve translations for learnGitBranching.
 
 ## How the i18n System Works
 
-learnGitBranching stores all translatable text in two places:
+learnGitBranching stores translatable text in four places:
 
-1. **UI strings** (`src/js/intl/strings.js`) — button labels, dialog text, error messages (~104 keys)
-2. **Level content** (`src/levels/**/*.js`) — level names, hints, and tutorial dialogs (~34 levels)
+1. **UI strings** (`src/js/intl/strings.js`) — button labels, dialog text, error messages (200+ keys)
+2. **Level content** (`src/levels/**/*.js`) — level names, hints, and tutorial dialogs (36 levels)
+3. **Level sequence info** (`src/levels/sequenceInfo.js`) — the name and description of each group of levels in the level menu
+4. **Dialogs** (`src/js/dialogs/*.js`) — the sandbox intro, next level, show solution and level builder dialogs
+
+`scripts/validate-locale.js` checks only the first two. Check the other two by hand (see Steps 5 and 6).
 
 Each string is stored as an object keyed by locale code:
 ```js
@@ -20,6 +24,8 @@ Each string is stored as an object keyed by locale code:
 ```
 
 Locale codes follow the pattern `language_REGION` (e.g., `en_US`, `de_DE`, `hu_HU`) or just `language` for some locales (e.g., `ko`, `ja`).
+
+> **Use the exact locale code everywhere.** The key you add in every file must match the value in `langLocaleMap` in `src/js/stores/LocaleStore.js`. For example, Hindi is `hi_IN`, so a string saved under `"hi"` is never loaded and the app shows English instead. `node scripts/validate-locale.js <code>` reports 0 strings found if the key is wrong.
 
 ---
 
@@ -100,6 +106,50 @@ For each level file in `src/levels/`, add translations to the `name`, `hint`, an
 }
 ```
 
+### Step 5: Translate level sequence names
+
+Edit `src/levels/sequenceInfo.js`. Each sequence (`intro`, `rampup`, `remote` and so on) has a `displayName` and an `about` field. Add your locale to both:
+
+```js
+intro: {
+  displayName: {
+    'en_US': 'Introduction Sequence',
+    // ... other locales ...
+    'xx_XX': 'Your translated sequence name'
+  },
+  about: {
+    'en_US': 'A nicely paced introduction to the majority of git commands',
+    // ... other locales ...
+    'xx_XX': 'Your translated description'
+  }
+},
+```
+
+These show in the level menu. If you skip them, the menu stays in English.
+
+### Step 6: Translate dialogs
+
+Each file in `src/js/dialogs/` exports a dialog keyed by locale. Add your locale to all four files (`sandbox.js`, `nextLevel.js`, `confirmShowSolution.js`, `levelBuilder.js`):
+
+```js
+'xx_XX': [{
+  type: 'ModalAlert',
+  options: {
+    markdowns: [
+      '## Your Translated Title',
+      '',
+      'Your translated text with {placeholders} kept as is.'
+    ]
+  }
+}],
+```
+
+To check Steps 5 and 6, search for your locale code. Each dialog file should have at least one match and `sequenceInfo.js` should have 14 (two per sequence):
+
+```bash
+grep -c "xx_XX" src/js/dialogs/*.js src/levels/sequenceInfo.js
+```
+
 ---
 
 ## Using the Helper Scripts
@@ -114,10 +164,10 @@ Output example:
 ```
 Locale validation: hu_HU
 ══════════════════════════════════════════════════
-UI Strings: 104/104
+UI Strings: 213/213
   ✓ All strings translated
 
-Levels: 34/34
+Levels: 36/36
   ✓ All levels translated
 
 ──────────────────────────────────────────────────
@@ -133,6 +183,13 @@ node scripts/extract-translation-template.js xx_XX > template_xx.json
 ```
 
 Fill in all the empty `"xx_XX": ""` fields, then manually apply the translations to the source files following Steps 3 and 4 above.
+
+The template does not cover everything:
+
+- It leaves out the levels in `src/levels/workingDir/` (`staging.js` and `restore.js`). Translate those two by hand.
+- It does not include `sequenceInfo.js` or the dialogs (Steps 5 and 6).
+
+Run `validate-locale.js` after you apply the template. It checks every level folder, so it will list anything you missed.
 
 ---
 
@@ -156,7 +213,7 @@ Fill in all the empty `"xx_XX": ""` fields, then manually apply the translations
 
 ## Testing Your Translation Locally
 
-1. Build the app:
+1. Install dependencies:
    ```bash
    yarn install
    ```
@@ -192,10 +249,12 @@ Before submitting your translation PR:
 
 - [ ] `src/js/stores/LocaleStore.js` — locale registered in `langLocaleMap` (and `headerLocaleMap` if applicable)
 - [ ] `src/js/react_views/IntlHelperBarView.jsx` — language button added
-- [ ] `src/js/intl/strings.js` — all 104 UI strings translated
-- [ ] All level `name` fields translated (34 levels)
-- [ ] All level `hint` fields translated (34 levels)
-- [ ] All level `startDialog` fields translated (34 levels)
+- [ ] `src/js/intl/strings.js` — all UI strings translated
+- [ ] All level `name` fields translated (all levels)
+- [ ] All level `hint` fields translated (all levels)
+- [ ] All level `startDialog` fields translated (all levels)
+- [ ] `src/levels/sequenceInfo.js` — `displayName` and `about` translated for every sequence
+- [ ] `src/js/dialogs/*.js` — all four dialogs translated
 - [ ] `node scripts/validate-locale.js xx_XX` passes with 0 errors
 - [ ] `yarn lint:strings` passes
 - [ ] `yarn test` passes
