@@ -4,15 +4,7 @@ We have a pretty relaxed environment in this project so there's no formal templa
 
 ### Translations
 
-I welcome all translation improvements or additions! Each translatable string is stored as an object keyed by locale, in `src/js/intl/strings.js`, the level files in `src/levels/` and a few other files.
-
-Read [TRANSLATING.md](TRANSLATING.md) before you start. It lists every file to edit, the helper scripts and a PR checklist. Before opening a translation PR, run:
-
-```bash
-node scripts/validate-locale.js <your_locale>
-yarn lint:strings
-yarn test
-```
+I welcome all translation improvements or additions! The strings are still stored in big blobs keyed by locale, so you'll be editing them by hand, but it's a lot less awkward than it used to be. Check out [TRANSLATING.md](TRANSLATING.md) for a walkthrough of which files to touch, plus a couple of scripts that tell you what's still missing. Running `node scripts/validate-locale.js <your_locale>` and `yarn lint:strings` before opening a PR is a nice way to catch anything you skipped.
 
 ### Bug Fixes, New Features, etc
 
