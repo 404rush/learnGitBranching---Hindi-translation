@@ -4,7 +4,15 @@ We have a pretty relaxed environment in this project so there's no formal templa
 
 ### Translations
 
-I welcome all translation improvements or additions! The levels are stored in giant JSON blobs, keyed by locale for each string. This means it's somewhat awkward to add new translations, since you have to edit the JSON manually.
+I welcome all translation improvements or additions! Each translatable string is stored as an object keyed by locale, in `src/js/intl/strings.js`, the level files in `src/levels/` and a few other files.
+
+Read [TRANSLATING.md](TRANSLATING.md) before you start. It lists every file to edit, the helper scripts and a PR checklist. Before opening a translation PR, run:
+
+```bash
+node scripts/validate-locale.js <your_locale>
+yarn lint:strings
+yarn test
+```
 
 ### Bug Fixes, New Features, etc
 
