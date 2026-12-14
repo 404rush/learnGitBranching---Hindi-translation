@@ -4,7 +4,7 @@ We have a pretty relaxed environment in this project so there's no formal templa
 
 ### Translations
 
-I welcome all translation improvements or additions! The levels are stored in giant JSON blobs, keyed by locale for each string. This means it's somewhat awkward to add new translations, since you have to edit the JSON manually.
+I welcome all translation improvements or additions! The strings are still stored in big blobs keyed by locale, so you'll be editing them by hand, but it's a lot less awkward than it used to be. Check out [TRANSLATING.md](TRANSLATING.md) for a walkthrough of which files to touch, plus a couple of scripts that tell you what's still missing. Running `node scripts/validate-locale.js <your_locale>` and `yarn lint:strings` before opening a PR is a nice way to catch anything you skipped.
 
 ### Bug Fixes, New Features, etc
 
